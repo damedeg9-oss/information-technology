@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Information System — Secure Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Particle Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-ambient-layer">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-container">
+
+    <!-- ================================================================
+         HEADER
+         ================================================================ -->
+    <header class="main-header">
+      <div class="brand-wrapper">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            <i class="fa-solid fa-shield-halved" style="font-size:1rem;color:#38bdf8;opacity:0.7;"></i>
+            SIS Portal
+          </h1>
+          <p class="brand-subtitle">Secure Academic Information System</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="server-status-badge" class="server-status-pill">
+          <span class="status-dot"></span> Checking Engine...
+        </div>
+
+        <div id="header-user-actions" style="display:none;align-items:center;gap:0.75rem;">
+          <!-- Role badge -->
+          <span id="header-role-badge" class="role-badge role-student" style="font-size:0.72rem;padding:0.3rem 0.7rem;"></span>
+          <span id="header-username-display" style="font-weight:600;font-size:0.88rem;color:#cbd5e1;"></span>
+
+          <!-- Add Student (admin only, hidden otherwise) -->
+          <button id="btn-add-student-header" class="btn-header" style="display:none;" onclick="openModal('modal-add-student')">
+            <i class="fa-solid fa-user-plus"></i> Add Student
+          </button>
+
+          <button class="btn-header btn-logout" onclick="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         LOGIN SECTION
+         ================================================================ -->
+    <section id="auth-section" class="auth-wrapper">
+      <div class="auth-hero-panel">
+        <div>
+          <div class="auth-badge">
+            <i class="fa-solid fa-shield-halved"></i> University Portal
+          </div>
+          <h2 class="auth-hero-title">
+            Student <span>Information</span> System
+          </h2>
+          <p class="auth-hero-desc">
+            Secure role-based portal. Students view their own records; Teachers update grades; Administrators manage all data.
+          </p>
+          <ul class="auth-feature-list">
+            <li class="auth-feature-item"><i class="fa-solid fa-lock"></i> PBKDF2-SHA256 password hashing</li>
+            <li class="auth-feature-item"><i class="fa-solid fa-database"></i> AES-GCM encrypted data at rest</li>
+            <li class="auth-feature-item"><i class="fa-solid fa-user-shield"></i> Role-based access control (RBAC)</li>
+            <li class="auth-feature-item"><i class="fa-solid fa-clock-rotate-left"></i> Security audit log</li>
+            <li class="auth-feature-item"><i class="fa-solid fa-fingerprint"></i> SHA-256 integrity checksums</li>
+          </ul>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-dim);margin-top:2rem;">&copy; 2026 Academic Information &amp; Evaluation Board</div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active">
+            <i class="fa-solid fa-right-to-bracket"></i> Secure Sign In
+          </button>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-user-id">User ID</label>
+            <div class="input-box-wrapper">
+              <input type="text" id="login-user-id" class="form-input" placeholder="e.g. STU-2024-CS01 / TCH-001 / ADM-001" required>
+              <i class="fa-solid fa-id-badge"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="input-box-wrapper">
+              <input type="password" id="login-password" class="form-input" placeholder="Your secure password" required>
+              <i class="fa-solid fa-lock"></i>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn-primary">
+            <span>Sign In</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Quick Demo Login -->
+        <div class="quick-demo-section">
+          <div class="quick-demo-title">
+            <i class="fa-solid fa-bolt"></i> Quick Demo — Click to Auto-Login
+          </div>
+          <!-- Students -->
+          <div class="demo-role-label"><i class="fa-solid fa-user-graduate"></i> Students</div>
+          <div class="demo-students-grid">
+            <div class="demo-pill-btn" onclick="quickLogin('STU-2024-CS01','Alex@2026')">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="demo-avatar" alt="Alex">
+              <div class="demo-info">
+                <span class="demo-name">Alex Rivera</span>
+                <span class="demo-dept">CSE &bull; 3.92</span>
+              </div>
+            </div>
+            <div class="demo-pill-btn" onclick="quickLogin('STU-2024-EE02','Sophia@2026')">
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100" class="demo-avatar" alt="Sophia">
+              <div class="demo-info">
+                <span class="demo-name">Sophia Chen</span>
+                <span class="demo-dept">EEE &bull; 3.84</span>
+              </div>
+            </div>
+            <div class="demo-pill-btn" onclick="quickLogin('STU-2024-AI08','Elena@2026')">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100" class="demo-avatar" alt="Elena">
+              <div class="demo-info">
+                <span class="demo-name">Elena Rostova</span>
+                <span class="demo-dept">AI-DS &bull; 3.97</span>
+              </div>
+            </div>
+            <div class="demo-pill-btn" onclick="quickLogin('STU-2024-BA05','Marcus@2026')">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="demo-avatar" alt="Marcus">
+              <div class="demo-info">
+                <span class="demo-name">Marcus Vance</span>
+                <span class="demo-dept">BBA &bull; 3.78</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Staff -->
+          <div class="demo-role-label" style="margin-top:0.75rem;"><i class="fa-solid fa-chalkboard-teacher"></i> Teacher &nbsp;|&nbsp; <i class="fa-solid fa-shield-halved"></i> Admin</div>
+          <div class="demo-students-grid">
+            <div class="demo-pill-btn" onclick="quickLogin('TCH-001','Teach@2026')">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="demo-avatar" alt="Turing">
+              <div class="demo-info">
+                <span class="demo-name">Dr. Alan Turing</span>
+                <span class="demo-dept" style="color:#a855f7;">Teacher &bull; CSE</span>
+              </div>
+            </div>
+            <div class="demo-pill-btn" onclick="quickLogin('ADM-001','Admin@2026')">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100" class="demo-avatar" alt="Admin">
+              <div class="demo-info">
+                <span class="demo-name">Dr. Admin Root</span>
+                <span class="demo-dept" style="color:#f59e0b;">Administrator</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STUDENT DASHBOARD (role: student — own record only)
+         ================================================================ -->
+    <main id="dashboard-section" style="display:none;">
+
+      <!-- Student Profile Card -->
+      <section class="student-hero-card">
+        <div class="student-profile-main">
+          <div class="student-profile-left">
+            <div class="student-avatar-frame">
+              <img id="student-avatar" src="" alt="Avatar" class="student-avatar-img">
+              <div class="avatar-online-badge" title="Active"></div>
+            </div>
+            <div class="student-identity-details">
+              <div class="student-id-row">
+                <span id="student-id-display" class="student-id-badge"><i class="fa-solid fa-id-card"></i> —</span>
+                <span id="student-status" class="student-status-badge">Active</span>
+              </div>
+              <h2 id="student-name" class="student-name-text">Student Name</h2>
+              <div class="student-department-banner">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>Department: <strong id="student-dept-display" class="dept-highlight">—</strong></span>
+              </div>
+              <div class="student-meta-strip">
+                <span class="meta-item"><i class="fa-solid fa-graduation-cap"></i> <span id="student-semester">—</span></span>
+                <span class="meta-item"><i class="fa-solid fa-envelope"></i> <span id="student-email">—</span></span>
+                <span class="meta-item"><i class="fa-solid fa-user-tie"></i> Advisor: <strong id="student-advisor" style="color:#cbd5e1;">—</strong></span>
+              </div>
+              <!-- Description -->
+              <p id="student-description" class="student-desc-text"></p>
+            </div>
+          </div>
+          <div class="student-profile-actions">
+            <!-- Only visible to teacher/admin -->
+            <button id="btn-add-grade-profile" class="btn-secondary" style="display:none;" onclick="openModal('modal-add-grade')">
+              <i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i> Add / Edit Grade
+            </button>
+            <button class="btn-secondary" onclick="printTranscript()">
+              <i class="fa-solid fa-print"></i> Print Transcript
+            </button>
+          </div>
+        </div>
+
+        <!-- Security notice for students -->
+        <div class="security-notice">
+          <i class="fa-solid fa-lock"></i>
+          You are viewing <strong>your own record only</strong>. Cross-user access is not permitted.
+        </div>
+      </section>
+
+      <!-- Metric Cards -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon-box icon-emerald"><i class="fa-solid fa-award"></i></div>
+          <div class="metric-content">
+            <span class="metric-label">Cumulative GPA</span>
+            <div class="metric-value-row"><span id="metric-cgpa" class="metric-value">—</span><span class="metric-sub">/ 4.00</span></div>
+            <span class="metric-footer-badge badge-positive"><i class="fa-solid fa-circle-check"></i> Current CGPA</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box icon-blue"><i class="fa-solid fa-book-open"></i></div>
+          <div class="metric-content">
+            <span class="metric-label">Credits Earned</span>
+            <div class="metric-value-row"><span id="metric-credits" class="metric-value">—</span></div>
+            <span class="metric-footer-badge badge-neutral"><i class="fa-solid fa-diagram-project"></i> Degree Progress</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box icon-purple"><i class="fa-solid fa-user-check"></i></div>
+          <div class="metric-content">
+            <span class="metric-label">Attendance Rate</span>
+            <div class="metric-value-row"><span id="metric-attendance" class="metric-value">—</span></div>
+            <span class="metric-footer-badge badge-positive"><i class="fa-solid fa-arrow-trend-up"></i> Attendance</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon-box icon-amber"><i class="fa-solid fa-trophy"></i></div>
+          <div class="metric-content">
+            <span class="metric-label">Department Rank</span>
+            <div class="metric-value-row"><span id="metric-rank" class="metric-value">—</span></div>
+            <span class="metric-footer-badge badge-positive"><i class="fa-solid fa-star"></i> Academic Standing</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Content: Grades + Analytics -->
+      <div class="dashboard-main-layout">
+        <!-- Grades Table -->
+        <div class="content-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title-icon"><i class="fa-solid fa-list-check"></i></div>
+              <div>
+                <h3 class="panel-title">Course Grades &amp; Scores</h3>
+                <p class="panel-subtitle">Comprehensive breakdown of coursework, exam marks, and letter grades</p>
+              </div>
+            </div>
+            <div class="panel-controls">
+              <div class="search-input-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="grade-search-input" class="table-search-input" placeholder="Search course...">
+              </div>
+              <select id="semester-filter" class="filter-select">
+                <option value="ALL">All Semesters</option>
+                <option value="Semester 6" selected>Semester 6 (Current)</option>
+                <option value="Semester 5">Semester 5</option>
+                <option value="Semester 4">Semester 4</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 1">Semester 1</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="grades-table">
+              <thead>
+                <tr>
+                  <th>Course Code</th><th>Course Title</th>
+                  <th>Midterm (30)</th><th>Final (70)</th>
+                  <th>Total</th><th>Grade</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="grades-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Analytics Sidebar -->
+        <aside class="analytics-sidebar">
+          <div class="content-panel chart-card">
+            <div class="panel-header" style="margin-bottom:0.8rem;">
+              <div class="panel-title-group">
+                <div class="panel-title-icon" style="background:rgba(129,140,248,0.15);color:#818cf8;"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                  <h4 class="panel-title" style="font-size:1.1rem;">GPA Progression</h4>
+                  <p class="panel-subtitle">Performance trajectory</p>
+                </div>
+              </div>
+            </div>
+            <div class="chart-canvas-container"><canvas id="gpa-chart-canvas"></canvas></div>
+          </div>
+
+          <div class="content-panel academic-info-card">
+            <h4 class="panel-title" style="font-size:1.1rem;margin-bottom:0.4rem;">
+              <i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> Student Records
+            </h4>
+            <div class="info-row"><span class="info-key">Enrollment Year:</span><span id="info-enrollment" class="info-val">—</span></div>
+            <div class="info-row"><span class="info-key">Department Code:</span><span id="info-dept-code" class="info-val">—</span></div>
+            <div class="info-row"><span class="info-key">Grading Scale:</span><span id="info-cgpa-scale" class="info-val">4.00 Max</span></div>
+            <div class="info-row"><span class="info-key">Registered Phone:</span><span id="info-phone" class="info-val">—</span></div>
+
+            <!-- DB Security badge -->
+            <div class="db-security-badge">
+              <i class="fa-solid fa-database"></i>
+              <div>
+                <div style="font-weight:700;font-size:0.78rem;">Database Security Active</div>
+                <div style="color:var(--text-dim);font-size:0.72rem;">AES-GCM encrypted &bull; SHA-256 integrity</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Department Explorer (read-only for students) -->
+      <section class="dept-explorer-section">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-title-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;"><i class="fa-solid fa-users-viewfinder"></i></div>
+            <div>
+              <h3 class="panel-title">Department Student Directory</h3>
+              <p class="panel-subtitle">
+                <i class="fa-solid fa-lock" style="color:#ef4444;"></i>
+                Student accounts may only view their own record. Contact your teacher or admin to update grades.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div id="dept-pills-container" class="dept-pills-row"></div>
+        <div id="students-roster-grid" class="students-card-grid"></div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================
+         TEACHER SECTION (role: teacher)
+         ================================================================ -->
+    <main id="teacher-section" style="display:none;">
+      <!-- dynamically rendered by renderTeacherDashboard() -->
+    </main>
+
+    <!-- ================================================================
+         ADMIN SECTION (role: admin)
+         ================================================================ -->
+    <main id="admin-section" style="display:none;">
+      <!-- dynamically rendered by renderAdminDashboard() -->
+    </main>
+
+  </div><!-- .app-container -->
+
+  <!-- ================================================================
+       MODAL: ADD / EDIT COURSE GRADE (teacher + admin)
+       ================================================================ -->
+  <div id="modal-add-grade" class="modal-overlay">
+    <div class="modal-content-card">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-file-circle-plus" style="color:var(--primary);margin-right:0.5rem;"></i>
+          Add / Edit Course Grade
+        </h3>
+        <button class="btn-close-modal" onclick="closeModal('modal-add-grade')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="add-grade-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Course Code</label>
+            <input type="text" id="modal-course-code" class="form-input" placeholder="e.g. CS-310" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Credit Hours</label>
+            <input type="number" id="modal-credits" class="form-input" min="1" max="6" value="3" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Course Title</label>
+          <input type="text" id="modal-course-title" class="form-input" placeholder="e.g. Cloud Computing & DevOps" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Midterm Score (0–30)</label>
+            <input type="number" id="modal-midterm" class="form-input" min="0" max="30" value="25" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Final Exam (0–70)</label>
+            <input type="number" id="modal-final" class="form-input" min="0" max="70" value="60" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assignments / Quizzes (0–10)</label>
+          <input type="number" id="modal-assignment" class="form-input" min="0" max="10" value="8">
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:1rem;">
+          <i class="fa-solid fa-calculator"></i> Calculate &amp; Save Grade
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL: REGISTER NEW STUDENT (admin only)
+       ================================================================ -->
+  <div id="modal-add-student" class="modal-overlay">
+    <div class="modal-content-card">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-user-plus" style="color:#f59e0b;margin-right:0.5rem;"></i>
+          Register New Student
+        </h3>
+        <button class="btn-close-modal" onclick="closeModal('modal-add-student')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="security-notice" style="margin-bottom:1rem;">
+        <i class="fa-solid fa-shield-halved"></i>
+        Password will be PBKDF2-hashed and all data AES-GCM encrypted before storage.
+      </div>
+      <form id="add-student-form">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Student ID</label>
+            <input type="text" id="new-stu-id" class="form-input" placeholder="e.g. STU-2024-CS09" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="new-stu-name" class="form-input" placeholder="e.g. David Kim" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="new-stu-password" class="form-input" placeholder="Minimum 8 characters" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Student Description</label>
+          <textarea id="new-stu-desc" class="form-input" rows="2" placeholder="Brief bio or academic focus..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select id="new-stu-dept" class="form-input" style="background:#0f172a;">
+            <option value="CSE">Computer Science &amp; Engineering</option>
+            <option value="EEE">Electrical &amp; Electronics Engineering</option>
+            <option value="BBA">Business Administration &amp; Management</option>
+            <option value="ME">Mechanical Engineering</option>
+            <option value="AIDS">Artificial Intelligence &amp; Data Science</option>
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Semester</label>
+            <input type="text" id="new-stu-semester" class="form-input" value="1st Semester (Year 1)" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="new-stu-email" class="form-input" placeholder="student@university.edu" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:1rem;">
+          <i class="fa-solid fa-check"></i> Register Student
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts — data store first, then app logic -->
+  <script src="js/mockData.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
